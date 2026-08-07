@@ -1,0 +1,11 @@
+{
+  "name": "apex-rivals",
+  "version": "0.1.0",
+  "description": "Juego de carreras cenital para móvil: circuitos, editor, reglajes y tuning.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test test/"
+  }
+}

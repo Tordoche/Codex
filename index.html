@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Apex Rivals</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================ MENU ============================ -->
+<section class="screen active" id="screen-menu">
+  <div class="menu-wrap">
+    <header class="brand">
+      <h1>APEX<span>RIVALS</span></h1>
+      <p class="tagline">Carreras cenitales · circuitos de la comunidad</p>
+    </header>
+    <nav class="menu-buttons">
+      <button class="btn btn-primary big" data-goto="tracks">Correr</button>
+      <button class="btn big" data-goto="garage">Garaje</button>
+      <button class="btn big" data-goto="editor-list">Circuitos</button>
+      <button class="btn big" data-goto="settings">Ajustes</button>
+    </nav>
+    <footer class="menu-foot">
+      <span id="menu-driver">Piloto</span>
+      <span id="menu-money" class="money">0 €</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ========================= TRACK SELECT ======================== -->
+<section class="screen" id="screen-tracks">
+  <header class="topbar">
+    <button class="btn icon" data-goto="menu" aria-label="Volver">‹</button>
+    <h2>Elegir circuito</h2>
+    <span class="money" id="tracks-money">0 €</span>
+  </header>
+  <div class="scroll">
+    <div class="chips" id="mode-chips">
+      <button class="chip active" data-mode="race">Carrera</button>
+      <button class="chip" data-mode="timeattack">Contrarreloj</button>
+    </div>
+    <div class="chips" id="difficulty-chips">
+      <button class="chip" data-difficulty="easy">Fácil</button>
+      <button class="chip active" data-difficulty="normal">Normal</button>
+      <button class="chip" data-difficulty="hard">Difícil</button>
+      <button class="chip" data-difficulty="pro">Pro</button>
+    </div>
+    <div class="track-list" id="track-list"></div>
+  </div>
+</section>
+
+<!-- ============================ GARAGE =========================== -->
+<section class="screen" id="screen-garage">
+  <header class="topbar">
+    <button class="btn icon" data-goto="menu" aria-label="Volver">‹</button>
+    <h2>Garaje</h2>
+    <span class="money" id="garage-money">0 €</span>
+  </header>
+  <div class="garage-preview">
+    <canvas id="car-preview"></canvas>
+    <div class="garage-carinfo">
+      <h3 id="car-name">—</h3>
+      <p id="car-class" class="muted">—</p>
+      <p id="car-blurb" class="blurb">—</p>
+    </div>
+    <div class="ratings" id="car-ratings"></div>
+  </div>
+  <div class="chips tabs" id="garage-tabs">
+    <button class="chip active" data-tab="cars">Coches</button>
+    <button class="chip" data-tab="setup">Reglajes</button>
+    <button class="chip" data-tab="upgrades">Mejoras</button>
+    <button class="chip" data-tab="livery">Estética</button>
+  </div>
+  <div class="scroll">
+    <div class="tab-panel active" id="tab-cars"></div>
+    <div class="tab-panel" id="tab-setup"></div>
+    <div class="tab-panel" id="tab-upgrades"></div>
+    <div class="tab-panel" id="tab-livery"></div>
+  </div>
+</section>
+
+<!-- ======================= COMMUNITY TRACKS ====================== -->
+<section class="screen" id="screen-editor-list">
+  <header class="topbar">
+    <button class="btn icon" data-goto="menu" aria-label="Volver">‹</button>
+    <h2>Mis circuitos</h2>
+    <button class="btn small" id="btn-new-track">+ Nuevo</button>
+  </header>
+  <div class="scroll">
+    <div class="row-actions">
+      <button class="btn" id="btn-import-track">Importar código</button>
+    </div>
+    <div class="track-list" id="custom-track-list"></div>
+    <p class="hint">Crea un trazado, pruébalo y compártelo con un código. Los
+      circuitos importados aparecen aquí y se pueden correr como los oficiales.</p>
+  </div>
+</section>
+
+<!-- =========================== SETTINGS ========================== -->
+<section class="screen" id="screen-settings">
+  <header class="topbar">
+    <button class="btn icon" data-goto="menu" aria-label="Volver">‹</button>
+    <h2>Ajustes</h2>
+    <span></span>
+  </header>
+  <div class="scroll" id="settings-body"></div>
+</section>
+
+<!-- ============================ RACE ============================= -->
+<section class="screen race" id="screen-race">
+  <canvas id="race-canvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-top">
+      <div class="hud-box" id="hud-position"><b>1</b><small>/6</small></div>
+      <div class="hud-box" id="hud-lap"><b>1</b><small>/3</small></div>
+      <div class="hud-times">
+        <div class="t-current" id="hud-time">0:00.000</div>
+        <div class="t-best" id="hud-best">Mejor —</div>
+        <div class="t-delta" id="hud-delta"></div>
+      </div>
+      <canvas id="minimap"></canvas>
+      <button class="btn icon ghost" id="btn-pause" aria-label="Pausa">II</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="speedo">
+        <b id="hud-speed">0</b><small>km/h</small>
+      </div>
+      <div class="tyre-bar" title="Desgaste de neumáticos">
+        <i id="hud-tyres" style="width:100%"></i>
+      </div>
+    </div>
+
+    <div class="centre-msg" id="centre-msg"></div>
+    <div class="toast-stack" id="toast-stack"></div>
+  </div>
+
+  <div class="controls" id="controls" data-scheme="buttons">
+    <div class="ctrl-left" data-steer-zone>
+      <button class="pad" data-action="left" aria-label="Izquierda">◀</button>
+      <button class="pad" data-action="right" aria-label="Derecha">▶</button>
+    </div>
+    <div class="ctrl-right">
+      <button class="pad small" data-action="handbrake" aria-label="Freno de mano">P</button>
+      <button class="pad" data-action="brake" aria-label="Frenar">▼</button>
+      <button class="pad go" data-action="throttle" aria-label="Acelerar">▲</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="pause-overlay" hidden>
+    <div class="panel">
+      <h2>Pausa</h2>
+      <button class="btn btn-primary big" id="btn-resume">Seguir</button>
+      <button class="btn big" id="btn-restart">Reiniciar</button>
+      <button class="btn big" id="btn-quit">Salir</button>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== RESULTS =========================== -->
+<section class="screen" id="screen-results">
+  <div class="results-wrap">
+    <h2 id="results-title">Resultado</h2>
+    <div class="results-table" id="results-table"></div>
+    <div class="reward" id="results-reward"></div>
+    <div class="row-actions">
+      <button class="btn btn-primary big" id="btn-again">Repetir</button>
+      <button class="btn big" data-goto="tracks">Circuitos</button>
+      <button class="btn big" data-goto="menu">Menú</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EDITOR =========================== -->
+<section class="screen editor" id="screen-editor">
+  <canvas id="editor-canvas"></canvas>
+  <header class="topbar floating">
+    <button class="btn icon" id="editor-back" aria-label="Volver">‹</button>
+    <input id="editor-name" class="name-input" value="Mi circuito" maxlength="28">
+    <button class="btn small btn-primary" id="editor-save">Guardar</button>
+  </header>
+  <div class="editor-tools">
+    <button class="btn tool active" data-tool="move">Mover</button>
+    <button class="btn tool" data-tool="add">Añadir</button>
+    <button class="btn tool" data-tool="delete">Borrar</button>
+    <button class="btn tool" id="editor-test">Probar</button>
+  </div>
+  <div class="editor-props">
+    <label>Ancho del tramo <span id="editor-width-val">12 m</span>
+      <input type="range" id="editor-width" min="7" max="20" step="0.5" value="12">
+    </label>
+    <label>Vueltas <span id="editor-laps-val">3</span>
+      <input type="range" id="editor-laps" min="1" max="10" step="1" value="3">
+    </label>
+    <div class="row-actions">
+      <button class="btn small" id="editor-export">Exportar código</button>
+      <button class="btn small danger" id="editor-delete">Eliminar</button>
+    </div>
+    <p class="hint" id="editor-stats">—</p>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="panel">
+    <h3 id="modal-title">Título</h3>
+    <p id="modal-text"></p>
+    <textarea id="modal-input" spellcheck="false"></textarea>
+    <div class="row-actions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn btn-primary" id="modal-ok">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
