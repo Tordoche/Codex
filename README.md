@@ -11,16 +11,28 @@ se abre y funciona.
 
 ```bash
 npm start          # sirve en http://localhost:8080
+npm test           # 26 tests de física, geometría, IA y reglas de carrera
+npm run build      # empaqueta todo en un único HTML dentro de dist/
 ```
 
 Cualquier servidor estático vale (los módulos ES no funcionan con `file://`).
-Ábrelo en el móvil o en el navegador de escritorio; en horizontal se ve mejor.
+Si tu móvil está en la misma wifi que el ordenador, entra desde él a
+`http://<ip-del-ordenador>:8080`.
 
-```bash
-npm test           # 26 tests de física, geometría, IA y reglas de carrera
-```
+### En el móvil, sin servidor
+
+`npm run build` genera **`dist/apex-rivals.html`**: un único fichero con el
+juego entero dentro (nada de red, nada de dependencias). Pásatelo al teléfono
+por AirDrop, correo o iCloud Drive y ábrelo; funciona también sin cobertura.
+También sirve para colgarlo en cualquier hosting estático o en GitHub Pages.
+
+El fichero hermano `dist/apex-rivals.embed.html` es el mismo juego sin
+`<html>`/`<head>`, para incrustarlo en una página que ya tenga los suyos.
 
 ## Cómo se juega
+
+Mejor **en horizontal**: la vista es más ancha y los mandos quedan bajo los
+pulgares. En vertical también se juega, con los botones repartidos abajo.
 
 - **Táctil**: acelerador y freno a la derecha, dirección a la izquierda. En
   *Ajustes* puedes cambiar a dirección por **deslizamiento** (arrastras el dedo

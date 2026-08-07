@@ -300,6 +300,19 @@ input[type=range] {
 .editor-props label span { color: var(--accent-2); float: right; font-weight: 500; }
 .editor-props .hint { margin: 6px 0 0; }
 
+/* Portrait phone: the two control clusters plus the speedo are wider than the
+   screen and pile on top of each other. Shrink them and lift the speedo clear. */
+@media (max-width: 520px) and (orientation: portrait) {
+  .ctrl-left, .ctrl-right { gap: 8px; }
+  .ctrl-left { left: calc(var(--safe-left) + 10px); }
+  .ctrl-right { right: calc(var(--safe-right) + 10px); }
+  .pad { width: 60px; height: 60px; font-size: 18px; }
+  .pad.go { width: 72px; height: 72px; }
+  .pad.small { width: 44px; height: 44px; font-size: 13px; }
+  .hud-bottom { bottom: calc(var(--safe-bottom) + 104px); }
+  .speedo b { font-size: 24px; }
+}
+
 /* Landscape (how the game is actually held): the editor's property sheet
    becomes a side column, otherwise it leaves a letterbox slit to draw in. */
 @media (min-aspect-ratio: 1/1) {

@@ -2,6 +2,31 @@ import { DEFAULT_SETUP } from '../game/setup.js';
 
 const KEY = 'apex-rivals.profile.v1';
 
+/**
+ * localStorage isn't always there: private windows and embedded/sandboxed
+ * frames can throw on the very first access. Fall back to memory so the game
+ * still runs — progress just won't outlive the session.
+ */
+const store = (() => {
+  try {
+    const probe = '__apex_probe__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return localStorage;
+  } catch {
+    const mem = new Map();
+    return {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, String(v)),
+      removeItem: (k) => mem.delete(k),
+      persistent: false,
+    };
+  }
+})();
+
+/** False when progress lives only in memory, so the UI can say so. */
+export const storageIsPersistent = store !== null && store.persistent !== false;
+
 function defaultProfile() {
   return {
     name: 'Piloto',
@@ -55,7 +80,7 @@ function migrate(p) {
 
 export function loadProfile() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = store.getItem(KEY);
     if (!raw) return defaultProfile();
     return migrate(JSON.parse(raw));
   } catch {
@@ -65,12 +90,12 @@ export function loadProfile() {
 
 export function saveProfile(profile) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(profile));
+    store.setItem(KEY, JSON.stringify(profile));
     return true;
   } catch {
     // Quota exceeded (usually ghosts) — drop them and retry once.
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...profile, ghosts: {} }));
+      store.setItem(KEY, JSON.stringify({ ...profile, ghosts: {} }));
       return true;
     } catch {
       return false;
@@ -79,6 +104,6 @@ export function saveProfile(profile) {
 }
 
 export function resetProfile() {
-  localStorage.removeItem(KEY);
+  store.removeItem(KEY);
   return defaultProfile();
 }
